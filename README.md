@@ -32,16 +32,28 @@ Spring Boot 4.1 · Java 25 · PostgreSQL · Eureka · Spring Security con JWT.
 | `EUREKA_HTTP` / `EUREKA_HTTPS` | `false` / `true` |
 | `CORS_ORIGENES` | `https://eventoitch-front.vercel.app,http://localhost:5173` |
 | `SHOW_SQL` | `false` |
-| `PORT` | Lo pone el proveedor |
+| `PORT` | En Azure: `80` (App Service manda el trafico a ese puerto) |
 
-## Desplegar en Azure App Service (JAR, Azure for Students)
+## Desplegado en Azure App Service (JAR, Azure for Students)
+
+Direccion: https://ms-espacios-esgyhkfhe4gba6am.westus-01.azurewebsites.net
+(grupo `eventoitch`, Web App `ms-espacios`, plan `ASP-eventoitch-aba1` F1 gratis, Linux, Java SE 25, region West US).
 
 1. Compilar el JAR: `.\mvnw clean package -DskipTests` → `target/ms-espacios-0.0.1-SNAPSHOT.jar`.
-2. En el portal: *App Services › Create › Web App*. Publicar: **Code**; pila: **Java (Java SE)**;
-   sistema: Linux; plan **Free F1**. Si dice que no hay cuota, probar otra región.
-3. *Deployment Center*: subir el JAR (o conectar este repositorio de GitHub).
-4. *Configuration › Application settings*: las variables de arriba. Azure da el puerto en `PORT`.
-5. *Health check*: `/actuator/health`.
+2. En el portal: *App Services › Crear › Aplicacion web*. Publicar: **Codigo**; pila: **Java 25** + **Java SE (Embedded Web Server)**;
+   sistema: **Linux**; plan **Gratis F1**.
+   - Azure for Students solo permite 5 regiones (westus, westus2, northcentralus, chilecentral, brazilsouth)
+     y en westus2 y northcentralus la cuota de F1 es 0. Se uso **West US**.
+   - Si despues de crearla `az webapp config show ... --query linuxFxVersion` sale vacio, poner el runtime:
+     `az webapp config set -g eventoitch -n ms-espacios --linux-fx-version '"JAVA|25-java25"'`
+3. *Configuracion › Variables de entorno › Edicion avanzada*: las variables de arriba (incluida `PORT=80`).
+4. Subir el JAR (Azure lo guarda como `/home/site/wwwroot/app.jar`):
+   `az webapp deploy -g eventoitch -n ms-espacios --src-path target\ms-espacios-0.0.1-SNAPSHOT.jar --type jar`
+   En F1 el comando puede quedarse esperando; el resultado real se ve con `az webapp log deployment list -g eventoitch -n ms-espacios` (status 4 = correcto).
+5. Fotos: subir los archivos de `IMAGENES_RUTA` local (`C:/Image/fotos_espacios`) a `/home/imagenes/fotos_espacios`
+   con la API de archivos de App Service (`https://<app>.scm.<region>.azurewebsites.net/api/vfs/imagenes/fotos_espacios/<archivo>`, PUT con el token de `az account get-access-token`).
 6. Revisar `https://SU-DIRECCION.azurewebsites.net/actuator/health` y que aparezca en UP en el Eureka de David: https://eventoitch-eureka.onrender.com.
 
-En Azure la carpeta `/home` no se borra al reiniciar, por eso las fotos van en `/home/imagenes`.
+Notas del plan F1: no permite la *Comprobacion de estado* (Health check) del portal ni *Always On*;
+se apaga sin uso y tiene 60 minutos de CPU al dia. En Azure la carpeta `/home` no se borra al reiniciar,
+por eso las fotos van en `/home/imagenes`.
