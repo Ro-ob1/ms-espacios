@@ -17,4 +17,7 @@ public interface EspacioRepository extends JpaRepository<Espacio, Long> {
 	List<Espacio> findByNombreContainingIgnoreCase(String nombre);
 
 	List<Espacio> findByNombreContainingIgnoreCaseAndEstatus(String nombre, Integer estatus);
+
+	// Cuantos espacios usan un tipo (para no dar de baja un tipo que siguen usando espacios activos)
+	long countByTipoAndEstatus(String tipo, Integer estatus);
 }

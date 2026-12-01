@@ -4,6 +4,12 @@ Microservicio de **Espacios** de EventoITCH (puerto 8085). Registra, edita, da d
 `estatus`) y reactiva los espacios del instituto (auditorios, aulas, laboratorios, canchas), con su capacidad,
 tipo, estado (DISPONIBLE / MANTENIMIENTO) y foto.
 
+**Tipos de espacio** (30 nov 2026): CRUD pequeño en `/api/v1/tipos-espacio` (listar, ver, crear, editar y dar
+de baja; los cambios solo los hace un ADMINISTRADOR). Antes los tipos eran fijos (aula, auditorio, cancha,
+laboratorio) y no se podía registrar, por ejemplo, una explanada. Al arrancar, el servicio registra esos 4 tipos
+si la tabla está vacía y quita la regla vieja de la base que solo aceptaba esos 4. El espacio sigue guardando el
+tipo como texto (`AULA`, `EXPLANADA`...), así que ms-eventos y la agenda no cambian.
+
 Spring Boot 4.1 · Java 25 · PostgreSQL · Eureka · Spring Security con JWT.
 **Despliegue: JAR nativo** (`java -jar`, sin Docker).
 

@@ -83,6 +83,11 @@ public class JwtWebSecurity {
 				// ── Crear, editar, eliminar y manejar la foto: solo ADMINISTRADOR
 				.requestMatchers("/api/v1/espacios/**").hasRole("ADMINISTRADOR")
 
+				// ── (30 nov 2026) Tipos de espacio: consultarlos cualquier usuario con token; crear, editar y
+				// dar de baja solo ADMINISTRADOR
+				.requestMatchers(HttpMethod.GET, "/api/v1/tipos-espacio", "/api/v1/tipos-espacio/**").authenticated()
+				.requestMatchers("/api/v1/tipos-espacio", "/api/v1/tipos-espacio/**").hasRole("ADMINISTRADOR")
+
 				.anyRequest().authenticated())
 			.oauth2ResourceServer(oauth -> oauth
 				.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

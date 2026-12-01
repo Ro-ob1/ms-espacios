@@ -17,6 +17,7 @@ import itch.tpw.mapper.EspacioMapper;
 import itch.tpw.repository.EspacioRepository;
 import itch.tpw.service.EspacioService;
 import itch.tpw.service.FotoStorageService;
+import itch.tpw.service.TipoEspacioService;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -36,6 +37,7 @@ public class EspacioServiceImpl implements EspacioService {
 
 	private EspacioRepository espacioRepository;
 	private FotoStorageService fotoStorageService;
+	private TipoEspacioService tipoEspacioService;
 
 	@Override
 	public EspacioDto createEspacio(EspacioDto espacioDto) {
@@ -51,11 +53,13 @@ public class EspacioServiceImpl implements EspacioService {
 						HttpStatus.CONFLICT, "Ya existe un espacio con el nombre: " + nombre);
 			}
 			// Existe inactivo: se reactiva y se actualizan sus campos (la foto no cambia)
+			espacioDto.setTipo(tipoEspacioService.validarClave(espacioDto.getTipo(), espacio.getTipo()));
 			copiarCampos(espacio, espacioDto, nombre);
 			espacio.setEstatus(ACTIVO);
 			return EspacioMapper.mapToEspacioDto(espacioRepository.save(espacio));
 		}
 
+		espacioDto.setTipo(tipoEspacioService.validarClave(espacioDto.getTipo(), null));
 		Espacio espacio = new Espacio();
 		copiarCampos(espacio, espacioDto, nombre);
 		espacio.setEstatus(ACTIVO);
@@ -112,6 +116,7 @@ public class EspacioServiceImpl implements EspacioService {
 					HttpStatus.CONFLICT, "Ya existe un espacio con el nombre: " + nombre);
 		}
 
+		updateEspacio.setTipo(tipoEspacioService.validarClave(updateEspacio.getTipo(), espacio.getTipo()));
 		copiarCampos(espacio, updateEspacio, nombre);
 
 		Espacio updated = espacioRepository.save(espacio);
@@ -222,10 +227,9 @@ public class EspacioServiceImpl implements EspacioService {
 			throw new ResponseStatusException(
 					HttpStatus.BAD_REQUEST, "El nombre debe tener al menos " + TEXTO_MINIMO + " caracteres");
 		}
-		if (espacioDto.getTipo() == null) {
-			throw new ResponseStatusException(
-					HttpStatus.BAD_REQUEST, "El tipo del espacio es obligatorio (AULA, AUDITORIO, CANCHA o LABORATORIO)");
-		}
+		// (30 nov 2026) Antes el tipo se revisaba aqui contra el enum:
+		// if (espacioDto.getTipo() == null) { ... "El tipo del espacio es obligatorio (AULA, AUDITORIO, CANCHA o LABORATORIO)" }
+		// Ahora lo revisa TipoEspacioService.validarClave contra los tipos activos de la tabla tipo_espacio
 		if (espacioDto.getCapacidad() == null || espacioDto.getCapacidad() < CAPACIDAD_MINIMA) {
 			throw new ResponseStatusException(
 					HttpStatus.BAD_REQUEST, "La capacidad del espacio debe ser de al menos " + CAPACIDAD_MINIMA);

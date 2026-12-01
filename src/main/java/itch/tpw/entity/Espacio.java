@@ -29,9 +29,10 @@ public class Espacio {
 	// Solo el nombre del archivo; la imagen vive en la carpeta externa fotos_espacios
 	@Column(name = "fotoLugar")
 	private String fotoLugar;
-	@Enumerated(EnumType.STRING)
+	// (30 nov 2026) Antes: @Enumerated(EnumType.STRING) private TipoEspacio tipo;
+	// Ahora es la clave de un registro de tipo_espacio (AULA, EXPLANADA...); se valida en el service
 	@Column(name = "tipo")
-	private TipoEspacio tipo;
+	private String tipo;
 	@Column(name = "capacidad")
 	private Integer capacidad;
 	@Column(name = "esAlAireLibre")
