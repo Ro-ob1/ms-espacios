@@ -60,6 +60,26 @@ Direccion: https://ms-espacios-esgyhkfhe4gba6am.westus-01.azurewebsites.net
    con la API de archivos de App Service (`https://<app>.scm.<region>.azurewebsites.net/api/vfs/imagenes/fotos_espacios/<archivo>`, PUT con el token de `az account get-access-token`).
 6. Revisar `https://SU-DIRECCION.azurewebsites.net/actuator/health` y que aparezca en UP en el Eureka de David: https://eventoitch-eureka.onrender.com.
 
+### Despues de subir una version nueva: reiniciar
+
+Al subir un JAR nuevo (paso 4), Azure enciende la version nueva **antes** de apagar la vieja. Al apagarse, la
+vieja le avisa a Eureka que esta DOWN con el mismo nombre de instancia que la nueva, y Eureka se queda con
+ese DOWN aunque el servicio si responda. Se nota asi:
+
+- En Eureka, `MS-ESPACIOS` aparece **DOWN**.
+- `/actuator/health` responde **503** con `"description":"Remote status from Eureka server","status":"DOWN"`.
+- ms-eventos deja de encontrar a ms-espacios (Eureka solo entrega servicios en UP), asi que los eventos salen
+  sin el nombre del lugar.
+
+Solucion: cuando termine el despliegue, reiniciar la Web App (ya sin la version vieja, se registra limpia en UP):
+
+```
+az webapp restart -g eventoitch -n ms-espacios
+```
+
+En 1 o 2 minutos `MS-ESPACIOS` vuelve a UP en Eureka y `/actuator/health` responde 200
+(paso comprobado el 30 nov 2026, despues de subir los tipos de espacio).
+
 Notas del plan F1: no permite la *Comprobacion de estado* (Health check) del portal ni *Always On*;
 se apaga sin uso y tiene 60 minutos de CPU al dia. En Azure la carpeta `/home` no se borra al reiniciar,
 por eso las fotos van en `/home/imagenes`.
