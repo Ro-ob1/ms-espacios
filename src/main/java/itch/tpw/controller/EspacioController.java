@@ -1,7 +1,9 @@
 package itch.tpw.controller;
 
+import java.time.Duration;
 import java.util.List;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -95,7 +97,11 @@ public class EspacioController {
 		byte[] imagen = espacioService.getFoto(id);
 		String nombre = espacioService.getEspacioById(id).getFotoLugar();
 		MediaType tipo = nombre.endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
-		return ResponseEntity.ok().contentType(tipo).body(imagen);
+		// (2 dic 2026) El navegador puede guardar la foto 1 hora; antes la descargaba completa en cada visita.
+		// Cuando se cambia la foto, el front la pide con ?v=... y se descarga la nueva
+		return ResponseEntity.ok().contentType(tipo)
+				.cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+				.body(imagen);
 	}
 
 	@DeleteMapping("{id}/foto")
