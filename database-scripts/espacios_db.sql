@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS espacio (
     estado           VARCHAR(255),
     estatus          INTEGER,               -- 1 = activo, 0 = inactivo (borrado logico)
     CONSTRAINT espacio_pkey PRIMARY KEY (id),
-    CONSTRAINT espacio_estado_check CHECK (estado IN ('DISPONIBLE', 'MANTENIMIENTO'))
+    CONSTRAINT espacio_estado_check CHECK (estado IN ('DISPONIBLE', 'MANTENIMIENTO')),
+    CONSTRAINT espacio_tipo_fk FOREIGN KEY (tipo) REFERENCES tipo_espacio (clave)
 );
 
 -- 4. Tipos iniciales (los mismos que registra el servicio si la tabla esta vacia)
@@ -46,7 +47,8 @@ INSERT INTO tipo_espacio (clave, nombre, descripcion, estatus) VALUES
 ON CONFLICT (clave) DO NOTHING;
 
 -- 5. Llaves foraneas
--- espacio.tipo guarda la clave de tipo_espacio; el servicio valida que exista y este activa.
+-- espacio.tipo -> tipo_espacio.clave (misma base): FK espacio_tipo_fk en la tabla espacio.
+-- Ademas el servicio valida que el tipo exista y este activo.
 -- ms-eventos guarda el id del espacio en evento.espacio (otra base); esa relacion
 -- se valida por API (GET /api/v1/espacios/{id}), no con FK, porque cada
 -- microservicio tiene su propia base de datos.
