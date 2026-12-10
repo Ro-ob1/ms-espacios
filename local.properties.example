@@ -2,8 +2,8 @@
 # En la nube estas claves van como variables de entorno del proveedor (ver README.md).
 
 DB_PASSWORD=tu_contrasena_de_postgres
-# La misma llave de ms-autenticacion (pedirla a David por privado)
-JWT_SECRET=pedir_a_david
+# La misma llave secreta con la que ms-autenticacion firma los tokens
+JWT_SECRET=llave_secreta_de_ms_autenticacion
 
 EUREKA_ENABLED=true
 EUREKA_URL=http://localhost:8761/eureka/
